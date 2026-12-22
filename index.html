@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hesablayıcı</title>
+<meta name="claude:search" content="Oyun valyutası üçün qiymət hesablayıcı: məbləği manatla yazırsan, səhifə qiymət siyahısındakı paketləri birləşdirib büdcəyə sığan ən çox UC və ya TG-ni tapır, tərkibini və cəmini göstərir. Qiymət siyahısını hər oyun üçün sətir-sətir yazı kimi əlavə edirsən, nəticəni bir toxunuşla kopyalayırsan. Narıncı başlıqlı, telefona uyğun sadə alət.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111318);--ink:light-dark(#15161a,#eef0f4);--mut:light-dark(#5d6170,#9aa0ae);--line:light-dark(#e3e5ea,#2a2e38);--card:light-dark(#f5f6f8,#1a1d24);--acc:#ff6a13;--acc2:light-dark(#c94a00,#ff8a45);--ok:light-dark(#0f7a3d,#4cd38a);--bad:light-dark(#b3261e,#ff7b72)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--acc);color:#1a0d00;padding:22px 16px 18px}
+header h1{font:700 34px/1.05 Rubik,system-ui,sans-serif;margin:0 auto;max-width:640px}
+header p{margin:6px auto 0;max-width:640px;font-size:15px}
+main{max-width:640px;margin:0 auto;padding:16px}
+h2{font:500 20px/1.2 Rubik,system-ui,sans-serif;margin:28px 0 10px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+button{font:inherit;font-weight:600;min-height:44px;padding:0 16px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.main{background:var(--acc);border-color:var(--acc);color:#1a0d00}
+button.danger{color:var(--bad)}
+label{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
+.amt{display:flex;align-items:center;gap:10px;border:2px solid var(--ink);border-radius:16px;padding:6px 14px;background:var(--bg)}
+.amt input{flex:1;border:0;background:none;color:var(--ink);font:700 40px/1.2 Rubik,system-ui,sans-serif;width:100%;padding:4px 0}
+.amt input:focus{outline:none}.amt:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+.amt span{font:500 22px Rubik,system-ui,sans-serif;color:var(--mut)}
+.seg{display:flex;gap:6px;margin:0 0 14px;padding:4px;border-radius:14px;background:var(--card);border:1.5px solid var(--line)}
+.seg button{flex:1;border:0;background:none}
+.seg button[aria-pressed=true]{background:var(--acc);color:#1a0d00}
+.tip{margin-top:14px;padding:14px;border-radius:14px;border:2px dashed var(--ok)}
+.tip h3{margin:0 0 4px;font:500 17px/1.3 Rubik,system-ui,sans-serif;color:var(--ok)}
+.tip .line{margin:10px 0}
+.quick{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.quick button{min-height:40px;padding:0 14px}
+.res{margin-top:16px;border-radius:18px;background:var(--card);padding:18px;border:1.5px solid var(--line)}
+.big{font:700 44px/1.05 Rubik,system-ui,sans-serif;color:var(--acc2)}
+.big small{font-size:22px}
+.sum{margin-top:4px;color:var(--mut)}
+.line{margin:14px 0;padding:12px;border-radius:12px;background:var(--bg);border:1px solid var(--line);font-size:17px;overflow-wrap:anywhere}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.msg{font-size:14px;color:var(--mut)}
+textarea{width:100%;min-height:190px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:16px/1.6 ui-monospace,Menlo,monospace;padding:12px}
+.help{font-size:14px;color:var(--mut);margin:8px 0 0}
+.pk{list-style:none;margin:12px 0 0;padding:0;border-top:1px solid var(--line)}
+.pk li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.pk li b{font-weight:600}.pk li span{color:var(--mut)}
+.err{color:var(--bad);font-size:14px;margin-top:8px}
+.fields{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px}
+.fields input{width:100%;min-height:44px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:16px Inter,system-ui,sans-serif;padding:0 12px}
+footer{max-width:640px;margin:24px auto 40px;padding:0 16px;font-size:13px;color:var(--mut)}
+</style>
+</head>
+<body>
+<header><h1>Hesablayıcı</h1></header>
+<main>
+  <div class="tabs" id="tabs" role="group" aria-label="Oyun"></div>
+
+  <div class="seg" id="mode" role="group" aria-label="Nəyə görə hesablansın"></div>
+  <label for="amount" id="alabel">Məbləğ</label>
+  <div class="amt"><input id="amount" type="text" inputmode="decimal" autocomplete="off" placeholder="10"><span id="aunit">AZN</span></div>
+
+  <section class="res" id="res" aria-live="polite"></section>
+  <section class="res" id="ext" hidden></section>
+
+  <h2 id="plTitle">Qiymət siyahısı</h2>
+  <textarea id="prices" spellcheck="false" aria-labelledby="plTitle"></textarea>
+  <div class="err" id="perr"></div>
+  <h2 id="exTitle">Üzvlük və digər</h2>
+  <textarea id="extra" spellcheck="false" aria-labelledby="exTitle" style="min-height:120px"></textarea>
+
+  <h2>Oyun ayarları</h2>
+  <div class="fields">
+    <div><label for="gname">Ad</label><input id="gname" autocomplete="off"></div>
+    <div><label for="gunit">Vahid</label><input id="gunit" autocomplete="off"></div>
+  </div>
+  <div class="row" style="margin-top:12px" id="gact"></div>
+</main>
+
+<script>
+/*CALC-START*/
+const MAXC=500000; // 5000 AZN
+function num(s){return parseFloat(String(s).replace(',','.'))}
+function parseList(text,unit){
+  const pk=[],bad=[];const u=(unit||'').toLowerCase();
+  text.split(/\r?\n/).forEach(raw=>{
+    const line=raw.trim();if(!line||line[0]==='#'||!/\d/.test(line))return;
+    const toks=[...line.matchAll(/(\d+(?:[.,]\d+)?)\s*([a-zA-Z₼əƏ]*)/g)].map(m=>({v:num(m[1]),dec:/[.,]/.test(m[1]),s:m[2].toLowerCase()}));
+    let price=null,amt=null;
+    for(const t of toks){
+      if(price===null&&/^(azn|manat|man|m|₼)$/.test(t.s))price=t;
+      else if(amt===null&&t.s&&(t.s===u||/^(uc|tg|gem|gems|almaz|coin|cp|vp)$/.test(t.s)))amt=t;
+    }
+    const rest=toks.filter(t=>t!==price&&t!==amt);
+    if(amt===null&&price===null&&rest.length>=2){
+      if(rest[0].dec&&!rest[1].dec){price=rest[0];amt=rest[1]}else{amt=rest[0];price=rest[1]}
+    }else{
+      if(amt===null&&rest.length)amt=rest.shift();
+      if(price===null&&rest.length)price=rest.shift();
+    }
+    const c=price?Math.round(price.v*100):0,a=amt?Math.round(amt.v):0;
+    if(c>0&&a>0)pk.push({u:a,c});else bad.push(line);
+  });
+  const m=new Map();pk.forEach(p=>{const k=p.u+'|'+p.c;if(!m.has(k))m.set(k,p)});
+  return {pk:[...m.values()].sort((x,y)=>x.u-y.u||x.c-y.c),bad};
+}
+function parts(pk,from,start,step){
+  const use=new Map();let k=start;
+  while(k>0){const i=from[k];use.set(i,(use.get(i)||0)+1);k-=step(pk[i])}
+  return [...use].map(([i,n])=>({u:pk[i].u,c:pk[i].c,n})).sort((a,b)=>b.c-a.c);
+}
+// büdcə DP: val[c] = dəqiq c qəpiyə alınan ən çox vahid
+function budgetDP(pk,B){
+  const val=new Int32Array(B+1).fill(-1),cnt=new Int32Array(B+1),from=new Int16Array(B+1).fill(-1);
+  val[0]=0;
+  for(let c=1;c<=B;c++)for(let i=0;i<pk.length;i++){
+    const p=pk[i];if(p.c>c)continue;const q=c-p.c;if(val[q]<0)continue;
+    const v=val[q]+p.u,n=cnt[q]+1;
+    if(v>val[c]||(v===val[c]&&n<cnt[c])){val[c]=v;cnt[c]=n;from[c]=i}
+  }
+  return {val,cnt,from};
+}
+function mk(pk,d,c){return {units:d.val[c],cost:c,parts:parts(pk,d.from,c,p=>p.c)}}
+// büdcəni aşmadan ən çox vahid
+function best(pk,budget){
+  const B=Math.min(Math.floor(budget+1e-9),MAXC);
+  if(!pk.length||B<=0)return null;
+  const d=budgetDP(pk,B);let bc=0;
+  for(let c=1;c<=B;c++){if(d.val[c]>d.val[bc]||(d.val[c]===d.val[bc]&&d.val[c]>0&&d.cnt[c]<d.cnt[bc]))bc=c}
+  if(d.val[bc]<=0)return null;
+  const r=mk(pk,d,bc);r.left=B-bc;return r;
+}
+// T vahid üçün ən ucuz yol (dəqiq T olmursa, T-dən çox ən ucuz)
+function forTarget(pk,T){
+  T=Math.round(T);if(!pk.length||T<=0||T>1000000)return null;
+  const N=T+Math.max(...pk.map(p=>p.u));
+  const mc=new Float64Array(N+1).fill(Infinity),cnt=new Int32Array(N+1),from=new Int32Array(N+1).fill(-1);
+  mc[0]=0;
+  for(let u=1;u<=N;u++)for(let i=0;i<pk.length;i++){
+    const p=pk[i];if(p.u>u)continue;const q=u-p.u;if(mc[q]===Infinity)continue;
+    const v=mc[q]+p.c,n=cnt[q]+1;
+    if(v<mc[u]||(v===mc[u]&&n<cnt[u])){mc[u]=v;cnt[u]=n;from[u]=i}
+  }
+  let bu=-1;
+  if(mc[T]<Infinity)bu=T;
+  else for(let u=T;u<=N;u++)if(mc[u]<Infinity&&(bu<0||mc[u]<mc[bu]))bu=u;
+  if(bu<0)return null;
+  return {units:bu,cost:mc[bu],exact:bu===T,parts:parts(pk,from,bu,p=>p.u)};
+}
+// bir az artıq pula daha sərfəli (1 vahidin qiyməti ucuz) variant
+function upgrade(pk,cur,limitBase){
+  const lim=Math.min(MAXC,Math.round(limitBase*1.25));
+  if(!cur||lim<=cur.cost)return null;
+  const d=budgetDP(pk,lim),rate=cur.units/cur.cost;let bc=-1;
+  for(let c=cur.cost+1;c<=lim;c++){
+    const v=d.val[c];if(v<=cur.units)continue;const r=v/c;
+    if(r>rate*1.01&&(bc<0||r>d.val[bc]/bc+1e-12))bc=c;
+  }
+  return bc<0?null:mk(pk,d,bc);
+}
+// tam analiz: mode 'azn' (qəpik) və ya 'unit' (vahid sayı)
+function analyze(pk,mode,x){
+  if(mode==='azn'){
+    const main=best(pk,x);if(!main)return null;
+    return {main,tips:[upgrade(pk,main,x)].filter(Boolean)};
+  }
+  const main=forTarget(pk,x);if(!main)return null;
+  const tips=[];
+  // eyni və ya az pula daha çox vahid (ən yaxşı 1 vahid qiyməti)
+  const d=budgetDP(pk,main.cost);let bc=-1;
+  for(let c=1;c<=main.cost;c++){const v=d.val[c];if(v<=main.units)continue;
+    if(bc<0||v/c>d.val[bc]/bc+1e-12)bc=c}
+  if(bc>0)tips.push(mk(pk,d,bc));
+  const base=tips[0]||main,up=upgrade(pk,base,base.cost);
+  if(up)tips.push(up);
+  return {main,tips};
+}
+function money(c){return (c/100).toFixed(2)}
+function fmt(r,unit){
+  const U=(unit||'').toUpperCase();
+  const p=r.parts.map(x=>money(x.c)+' AZN ('+x.u+' '+U+')'+(x.n>1?' × '+x.n:'')).join(' + ');
+  const single=r.parts.length===1&&r.parts[0].n===1;
+  return single?p:p+' = '+money(r.cost)+' AZN ('+r.units+' '+U+')';
+}
+/*CALC-END*/
+{
+const $=i=>document.getElementById(i);
+const KEY='qiymet-hesablayici-v1';
+const DEF={v:6,active:0,amount:'',mode:'azn',games:[
+  {name:'PUBG Mobile',unit:'UC',text:'10 UC — 0.50 AZN\n60 UC — 1.75 AZN\n180 UC — 5 AZN\n325 UC — 8.20 AZN\n660 UC — 15.90 AZN\n985 UC — 23.70 AZN\n1800 UC — 40.50 AZN\n3850 UC — 80.40 AZN\n8100 UC — 160 AZN'},
+  {name:'Free Fire (CİS)',unit:'Elmas',text:'110 Elmas — 1.55 AZN\n341 Elmas — 4.60 AZN\n572 Elmas — 7.60 AZN\n1166 Elmas — 14.80 AZN\n2398 Elmas — 29.30 AZN',extra:'3D EVO — 0.85 AZN\n7D EVO — 1.40 AZN\n30D EVO — 4.25 AZN\n90 Mini — 0.85 AZN\n450 Həftəlik — 3 AZN\n2600 Aylıq — 10.80 AZN\n800 Səviyyə — 4.40 AZN\n1270 Səviyyə — 6.80 AZN'},
+  {name:'Free Fire (Avropa)',unit:'Elmas',text:'100 Elmas — 1.75 AZN\n310 Elmas — 5.30 AZN\n520 Elmas — 8 AZN\n1060 Elmas — 15.80 AZN\n2180 Elmas — 32 AZN',extra:'3D EVO — 1.30 AZN\n7D EVO — 1.85 AZN\n30D EVO — 4.50 AZN\n90 Mini — 0.60 AZN\n450 Həftəlik — 3.50 AZN\n2600 Aylıq — 15.70 AZN'},
+  {name:'Point Blank',unit:'TG',text:'900 TG — 1.70 AZN\n1800 TG — 3.35 AZN\n4500 TG — 8 AZN\n10400 TG — 17.70 AZN\n21000 TG — 34.70 AZN'},
+  {name:'eFootball',unit:'Coin',text:'137 Coin — 2.20 AZN\n315 Coin — 4.90 AZN\n578 Coin — 8.60 AZN\n788 Coin — 11.65 AZN\n1092 Coin — 16 AZN\n2237 Coin — 33 AZN\n3413 Coin — 49.50 AZN\n5985 Coin — 82 AZN\n13440 Coin — 173 AZN'}]};
+let S;
+function load(){
+  const D=n=>JSON.parse(JSON.stringify(DEF.games.find(x=>x.name===n)));
+  const fix=s=>{if(!(s.v>=2)){s.games.forEach(x=>{if(x.name==='Point Blank'&&!String(x.text||'').trim())x.text=D('Point Blank').text});if(!s.games.some(x=>/^Free Fire/.test(x.name)))s.games.push(D('Free Fire (CİS)'));s.v=2}if(!(s.v>=3)){s.games.forEach(x=>{if(x.name==='Free Fire')x.name='Free Fire (CİS)'});if(!s.games.some(x=>x.name==='Free Fire (Avropa)'))s.games.push(D('Free Fire (Avropa)'));s.v=3}if(!(s.v>=4)){if(!s.games.some(x=>x.name==='eFootball'))s.games.push(D('eFootball'));s.v=4}if(!(s.v>=5)){const cur=s.games[s.active],r=x=>/^PUBG/i.test(x.name)?0:/^Free Fire/i.test(x.name)?1:2;s.games=s.games.map((x,k)=>[x,k]).sort((p,q)=>r(p[0])-r(q[0])||p[1]-q[1]).map(p=>p[0]);s.active=Math.max(0,s.games.indexOf(cur));s.v=5}if(!(s.v>=6)){s.games.forEach(x=>{const d=DEF.games.find(y=>y.name===x.name);if(d&&d.extra&&!String(x.extra||'').trim())x.extra=d.extra});s.v=6}return s};
+  const h=window.claude?.hot?.data;
+  if(h&&Array.isArray(h.games)&&h.games.length)return fix(h);
+  try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.games)&&s.games.length)return fix(s)}catch(e){}
+  return JSON.parse(JSON.stringify(DEF));
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+window.claude?.hot?.snapshot?.(()=>S);
+const g=()=>S.games[S.active]||S.games[0];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let confirmDel=false;
+
+function tabs(){
+  $('tabs').innerHTML=S.games.map((x,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===S.active}">${esc(x.name||'Oyun')}</button>`).join('')+'<button type="button" id="addg" aria-label="Oyun əlavə et">+ Oyun</button>';
+}
+function quick(){
+  const U=esc((g().unit||'').toUpperCase());
+  $('mode').innerHTML=`<button type="button" data-m="azn" aria-pressed="${S.mode!=='unit'}">Məbləğə görə</button><button type="button" data-m="unit" aria-pressed="${S.mode==='unit'}">${U||'Vahid'} sayına görə</button>`;
+  $('alabel').textContent=S.mode==='unit'?'Neçə '+(g().unit||'').toUpperCase():'Məbləğ';
+  $('aunit').textContent=S.mode==='unit'?(g().unit||'').toUpperCase():'AZN';
+  $('amount').placeholder=S.mode==='unit'?'100':'10';
+}
+function list(){
+  const G=g(),{pk,bad}=parseList(G.text,G.unit),U=esc((G.unit||'').toUpperCase());
+  $('perr').textContent=bad.length?'Səhv sətir: '+bad.join(' | '):'';
+  return pk;
+}
+function tipHead(main,t,U,paid){
+  const du=t.units-main.units,dc=t.cost-(paid??main.cost);
+  if(dc<=0)return `${t.units} ${U} daha sərfəlidir: ${dc<0?money(-dc)+' AZN ucuz':'eyni qiymətə'}, ${du} ${U} çox`;
+  return `${money(dc)} AZN artıq versən ${t.units} ${U} (${du} ${U} çox)`;
+}
+function result(){
+  const G=g(),pk=list(),U=esc((G.unit||'').toUpperCase());
+  let raw=String(S.amount||'').trim(),mode=S.mode==='unit'?'unit':'azn';
+  if(/(azn|manat|man|₼)\s*$/i.test(raw))mode='azn';
+  else if(/[a-zə]\s*$/i.test(raw)&&!/m\s*$/i.test(raw))mode='unit';
+  const a=num((raw.match(/\d+(?:[.,]\d+)?/)||[''])[0]);
+  const R=$('res');
+  if(!pk.length){R.innerHTML='<p class="msg">Qiymət siyahısı boşdur.</p>';return}
+  if(!(a>0)){R.innerHTML='<p class="msg">'+(mode==='unit'?'UC sayını yaz.'.replace('UC',U):'Məbləğ yaz.')+'</p>';return}
+  const x=mode==='unit'?Math.round(a):Math.round(a*100);
+  if(mode==='azn'&&x>MAXC){R.innerHTML='<p class="msg">Ən çox '+money(MAXC)+' AZN hesablaya bilirəm.</p>';return}
+  const A=analyze(pk,mode,x);
+  if(!A){R.innerHTML=mode==='unit'?`<p class="msg">Bu say üçün hesablaya bilmədim.</p>`:`<p class="msg">${money(x)} AZN-ə heç bir paket çatmır. Ən ucuz paket ${money(Math.min(...pk.map(p=>p.c)))} AZN-dir.</p>`;return}
+  const r=A.main;
+  let sum=money(r.cost)+' AZN';
+  if(mode==='azn'&&r.left>0)sum+=' · '+money(r.left)+' AZN qalır';
+  if(mode==='unit'&&!r.exact)sum+=' · dəqiq '+x+' '+U+' alınmır, ən yaxını budur';
+  R.innerHTML=`<div class="big">${r.units} <small>${U}</small></div>
+  <div class="sum">${sum}</div>
+  <div class="line" id="out0">${esc(fmt(r,G.unit))}</div>
+  <div class="row"><button type="button" class="main" data-copy="0">Kopyala</button><span class="msg" id="cmsg0"></span></div>`+
+  A.tips.map((t,i)=>`<div class="tip"><h3>${tipHead(r,t,U,mode==='azn'?x:undefined)}</h3>
+  <div class="line" id="out${i+1}">${esc(fmt(t,G.unit))}</div>
+  <div class="row"><button type="button" data-copy="${i+1}">Kopyala</button><span class="msg" id="cmsg${i+1}"></span></div></div>`).join('');
+}
+function settings(){
+  $('gname').value=g().name;$('gunit').value=g().unit;
+  $('gact').innerHTML=confirmDel
+    ?`<span class="msg">${esc(g().name)} silinsin?</span><button type="button" class="danger" id="delyes">Bəli, sil</button><button type="button" id="delno">Xeyr</button>`
+    :(S.games.length>1?'<button type="button" class="danger" id="del">Bu oyunu sil</button>':'');
+}
+function extras(){
+  const t=String(g().extra||'').trim(),E=$('ext');
+  E.hidden=!t;if(!t){E.innerHTML='';return}
+  E.innerHTML=`<h3 style="margin:0 0 8px;font:500 17px/1.3 Rubik,system-ui,sans-serif">Üzvlük və digər</h3><div class="line" id="out9" style="white-space:pre-line;margin-top:0">${esc(t)}</div><div class="row"><button type="button" data-copy="9">Kopyala</button><span class="msg" id="cmsg9"></span></div>`;
+}
+function all(){tabs();$('amount').value=S.amount||'';$('prices').value=g().text;$('extra').value=g().extra||'';settings();result();extras()}
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.i!==undefined){S.active=+b.dataset.i;confirmDel=false;save();quick();all()}
+  else if(b.id==='addg'){S.games.push({name:'Yeni oyun',unit:'UC',text:''});S.active=S.games.length-1;confirmDel=false;save();quick();all();$('gname').focus();$('gname').select()}
+  else if(b.dataset.m){S.mode=b.dataset.m;S.amount='';save();quick();$('amount').value='';result();$('amount').focus()}
+  else if(b.dataset.copy!==undefined){
+    const k=b.dataset.copy,o=$('out'+k),t=o.textContent,m=$('cmsg'+k);
+    const ok=()=>{m.textContent='Kopyalandı'},no=()=>{
+      const r=document.createRange();r.selectNodeContents(o);const s=getSelection();s.removeAllRanges();s.addRange(r);
+      let d=false;try{d=document.execCommand('copy')}catch(x){}
+      m.textContent=d?'Kopyalandı':'Mətni seçdim, uzun basıb kopyala';
+    };
+    try{navigator.clipboard.writeText(t).then(ok,no)}catch(x){no()}
+  }
+  else if(b.id==='del'){confirmDel=true;settings()}
+  else if(b.id==='delno'){confirmDel=false;settings()}
+  else if(b.id==='delyes'){S.games.splice(S.active,1);S.active=0;confirmDel=false;save();quick();all()}
+});
+$('amount').addEventListener('input',e=>{S.amount=e.target.value;save();result()});
+$('prices').addEventListener('input',e=>{g().text=e.target.value;save();result()});
+$('extra').addEventListener('input',e=>{g().extra=e.target.value;save();extras()});
+$('gname').addEventListener('input',e=>{g().name=e.target.value;save();tabs()});
+$('gunit').addEventListener('input',e=>{g().unit=e.target.value.trim();save();quick();result()});
+
+S=load();if(!S.games[S.active])S.active=0;
+quick();all();
+}
+</script>
+</body>
+</html>
